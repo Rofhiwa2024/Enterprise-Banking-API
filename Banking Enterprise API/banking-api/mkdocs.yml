@@ -1,0 +1,5 @@
+site_name: Enterprise Banking API
+nav:
+  - Home: index.md
+theme:
+  name: material

@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "Enterprise Banking API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"demo@example.com\",\"username\":\"demo_user\",\"full_name\":\"Demo User\",\"password\":\"StrongPass123\"}"
+        },
+        "url": {"raw": "http://127.0.0.1:8000/api/auth/register", "host": ["http://127.0.0.1:8000"], "path": ["api", "auth", "register"]}
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+        "body": {"mode": "urlencoded", "urlencoded": [{"key": "username", "value": "demo_user"}, {"key": "password", "value": "StrongPass123"}]},
+        "url": {"raw": "http://127.0.0.1:8000/api/auth/login", "host": ["http://127.0.0.1:8000"], "path": ["api", "auth", "login"]}
+      }
+    },
+    {
+      "name": "Balance",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": {"raw": "http://127.0.0.1:8000/api/banking/balance", "host": ["http://127.0.0.1:8000"], "path": ["api", "banking", "balance"]}
+      }
+    }
+  ]
+}
