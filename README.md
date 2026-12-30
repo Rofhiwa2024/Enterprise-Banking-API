@@ -52,6 +52,15 @@ The production Compose file only publishes HTTP port 80 through Nginx. Nginx
 does not terminate TLS; configure TLS at an upstream load balancer or add a
 certificate-managed HTTPS proxy before exposing the service publicly.
 
+## Repository layout
+
+```text
+app/          FastAPI application, models, authentication, and routes
+pipelines/    Redacted exports and ledger reconciliation CLI
+scripts/      Local setup and legacy database migration
+tests/        Isolated API, ledger, export, and migration tests
+```
+
 ## API
 
 | Method | Path | Purpose | Authentication |
