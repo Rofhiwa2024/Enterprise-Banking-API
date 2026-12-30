@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments and local environment files
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Local databases and generated exports
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*
+data/exports/
+
+# Test, coverage, and type-check artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Logs and editor/OS files
+*.log
+.DS_Store
+.idea/
+.vscode/

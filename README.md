@@ -1,517 +1,131 @@
-# 🏦 Enterprise Banking API
-Created by Rofhiwa Mahlare
-A secure, developer-friendly REST API for managing user accounts, balances, and money transfers. This project is built with FastAPI and SQLAlchemy and provides JWT-based authentication, account management, and transaction history for a simple banking workflow.
+# Enterprise Banking API
 
-## ✨ Project Overview
+A FastAPI service for user registration, JWT authentication, account balances,
+peer-to-peer transfers, transaction history, and double-entry ledger reporting.
+Local development uses SQLite; Docker Compose uses PostgreSQL.
 
-The Enterprise Banking API is a backend service designed to support core banking actions such as:
-
-- User registration and authentication
-- Account creation for new users
-- Balance inquiry
-- Peer-to-peer fund transfers
-- Transaction history and lookup by reference
-
-It is ideal for learning, prototyping, or extending into a larger fintech platform.
-
-## 🛠️ Tech Stack
+## Requirements
 
 - Python 3.10+
-- FastAPI
-- SQLAlchemy
-- Pydantic
-- JWT authentication via python-jose
-- Password hashing via Passlib + bcrypt
-- SQLite by default (easy local development)
+- pip and venv support
+- Docker Compose (optional, for PostgreSQL)
 
-## 📁 Project Structure
+## Local setup
 
-```text
-banking-api/
-├── app/
-│   ├── auth.py
-│   ├── database.py
-│   ├── main.py
-│   ├── models.py
-│   ├── schemas.py
-│   └── routes/
-│       ├── auth.py
-│       └── banking.py
-├── requirements.txt
-├── send_request.py
-└── README.md
-```
-
-## 🚀 Installation
-
-### 1) Prerequisites
-
-Make sure you have:
-
-- Python 3.10 or newer
-- pip
-- Virtual environment support
-
-### 2) Clone the Repository
-
-```bash
-git clone <your-repo-url>
-cd banking-api
-```
-
-### 3) Create and Activate a Virtual Environment
-
-On Windows:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-On macOS/Linux:
+Run all commands from the repository root:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-### 4) Install Dependencies
-
-```bash
 pip install -r requirements.txt
+cp .env.example .env
 ```
 
-### 5) Configure Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-SECRET_KEY=change-this-to-a-long-random-secret
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-DATABASE_URL=sqlite:///./banking.db
-```
-
-### 6) Run the Application
+Set `SECRET_KEY` in `.env` to a randomly generated value of at least 32
+characters. For example:
 
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -c 'import secrets; print(secrets.token_urlsafe(48))'
 ```
 
-The API will be available at:
-
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
-
-## 📚 API Documentation
-
-All routes are grouped under the following base paths:
-
-- Authentication: `/api/auth`
-- Banking: `/api/banking`
-
-### Base Endpoints
-
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| GET | `/` | Welcome message and endpoint overview | No |
-| GET | `/health` | Health check | No |
-
-### Authentication Endpoints
-
-#### 1. Register a User
-
-- Method: `POST`
-- Endpoint: `/api/auth/register`
-- Description: Creates a new user and automatically assigns a starter account.
-
-Request body:
-
-```json
-{
-  "email": "jane.doe@example.com",
-  "username": "jane_doe",
-  "full_name": "Jane Doe",
-  "password": "StrongPass123"
-}
-```
-
-Response:
-
-```json
-{
-  "id": 1,
-  "email": "jane.doe@example.com",
-  "username": "jane_doe",
-  "full_name": "Jane Doe",
-  "is_active": true,
-  "created_at": "2026-06-25T00:00:00Z"
-}
-```
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8000/api/auth/register" \
-  -H "Content-Type: application/json" \
-  -d '{"email":"jane.doe@example.com","username":"jane_doe","full_name":"Jane Doe","password":"StrongPass123"}'
-```
-
-#### 2. Log In
-
-- Method: `POST`
-- Endpoint: `/api/auth/login`
-- Description: Authenticates the user and returns a JWT access token.
-
-Form data:
-
-```text
-username=jane_doe
-password=StrongPass123
-```
-
-Response:
-
-```json
-{
-  "access_token": "<jwt-token>",
-  "token_type": "bearer"
-}
-```
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8000/api/auth/login" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=jane_doe&password=StrongPass123"
-```
-
-### Banking Endpoints
-
-#### 3. Get Account Balance
-
-- Method: `GET`
-- Endpoint: `/api/banking/balance`
-- Description: Returns the authenticated user’s account balance.
-- Auth required: Yes
-
-Example:
-
-```bash
-curl -X GET "http://127.0.0.1:8000/api/banking/balance" \
-  -H "Authorization: Bearer <token>"
-```
-
-#### 4. Transfer Funds
-
-- Method: `POST`
-- Endpoint: `/api/banking/transfer`
-- Description: Transfers an amount from the current user to another user.
-- Auth required: Yes
-
-Request body:
-
-```json
-{
-  "receiver_username": "john_doe",
-  "amount": 25.5,
-  "description": "Dinner reimbursement"
-}
-```
-
-Response:
-
-```json
-{
-  "transaction_reference": "TXNABC123",
-  "sender_account": "ACC123456",
-  "receiver_account": "ACC654321",
-  "amount": 25.5,
-  "currency": "USD",
-  "description": "Dinner reimbursement",
-  "status": "COMPLETED",
-  "timestamp": "2026-06-25T00:00:00Z"
-}
-```
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8000/api/banking/transfer" \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"receiver_username":"john_doe","amount":25.5,"description":"Dinner reimbursement"}'
-```
-
-#### 5. Get Transaction History
-
-- Method: `GET`
-- Endpoint: `/api/banking/transactions`
-- Description: Returns recent transactions for the current user.
-- Auth required: Yes
-
-Query parameters:
-
-- `limit` (optional, default: `50`)
-
-Example:
-
-```bash
-curl -X GET "http://127.0.0.1:8000/api/banking/transactions?limit=20" \
-  -H "Authorization: Bearer <token>"
-```
-
-#### 6. Get Transaction by Reference
-
-- Method: `GET`
-- Endpoint: `/api/banking/transactions/{transaction_ref}`
-- Description: Retrieves a specific transaction if the authenticated user is involved.
-- Auth required: Yes
-
-Example:
-
-```bash
-curl -X GET "http://127.0.0.1:8000/api/banking/transactions/TXNABC123" \
-  -H "Authorization: Bearer <token>"
-```
-
-## 🗄️ Database Schema
-
-### Users
-
-```text
-+----+------------------+-------------------+----------------------+----------------+-----------+---------------------+
-| id | email            | username          | hashed_password      | full_name     | is_active | created_at          |
-+----+------------------+-------------------+----------------------+----------------+-----------+---------------------+
-| PK | UNIQUE           | UNIQUE            | NOT NULL             | NOT NULL      | bool      | timestamp           |
-+----+------------------+-------------------+----------------------+----------------+-----------+---------------------+
-```
-
-### Accounts
-
-```text
-+----+----------------+---------+---------+----------+-----------+---------------------+
-| id | account_number | user_id | balance | currency | is_active | created_at          |
-+----+----------------+---------+---------+----------+-----------+---------------------+
-| PK | UNIQUE         | FK -> users.id | float | string | bool | timestamp |
-+----+----------------+---------+---------+----------+-----------+---------------------+
-```
-
-### Transactions
-
-```text
-+----+----------------------+----------+-------------+--------------------+----------------------+--------+----------+-----------+---------------------+
-| id | transaction_reference | sender_id| receiver_id | sender_account_id | receiver_account_id | amount | currency | status   | created_at          |
-+----+----------------------+----------+-------------+--------------------+----------------------+--------+----------+-----------+---------------------+
-| PK | UNIQUE               | FK -> users.id | FK -> users.id | FK -> accounts.id | FK -> accounts.id | float | string | string | timestamp |
-+----+----------------------+----------+-------------+--------------------+----------------------+--------+----------+-----------+---------------------+
-```
-
-### Relationships
-
-```text
-User 1---* Account
-User 1---* Transaction (as sender)
-User 1---* Transaction (as receiver)
-Account 1---* Transaction (as sender account)
-Account 1---* Transaction (as receiver account)
-```
-
-## 🔐 Security Features
-
-The current implementation includes several security controls:
-
-- Password hashing with bcrypt
-- JWT-based authentication with expiration
-- Input validation for emails, usernames, passwords, and transfer amounts
-- Authentication checks for protected routes
-- Protection against self-transfers
-- Account ownership checks for transaction access
-- CORS middleware configuration
-
-### Production Recommendations
-
-For production deployment, consider adding:
-
-- Rate limiting
-- Refresh tokens
-- 2-factor authentication
-- Centralized logging and monitoring
-- HTTPS/TLS termination
-- Secret management via environment variables or vaults
-
-## ⚠️ Error Handling Guide
-
-The API returns consistent JSON error responses with a `detail` field.
-
-### Common HTTP Status Codes
-
-| Status | Meaning | Typical Cause |
-|---|---|---|
-| 400 | Bad Request | Invalid request payload, self-transfer, insufficient funds |
-| 401 | Unauthorized | Missing or invalid JWT |
-| 404 | Not Found | User, account, or transaction not found |
-| 422 | Unprocessable Entity | Validation errors in request body |
-
-### Example Error Response
-
-```json
-{
-  "detail": "Insufficient funds for this transfer"
-}
-```
-
-## 🧪 Testing
-
-This repository currently does not include a dedicated automated test suite, but the API can be smoke-tested manually.
-
-### Manual Test Flow
-
-1. Register a new user.
-2. Log in and capture the access token.
-3. Request the balance endpoint.
-4. Transfer funds to another user.
-5. Retrieve transaction history.
-6. Verify the health endpoint returns a healthy response.
-
-### Suggested Test Tools
-
-If you want to add automated tests later, consider:
-
-- pytest
-- httpx
-- requests
-
-Example command:
-
-```bash
-pytest
-```
-
-## 🚀 Deployment Guide
-
-### Local Development
-
-Use the built-in development server:
+The local `.env.example` uses SQLite. Start the API with:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-### Production Deployment
+The API is available at `http://127.0.0.1:8000`; OpenAPI documentation is at
+`/docs`. `scripts/setup.sh` and `scripts/setup.ps1` provide equivalent
+environment setup and preserve an existing `.env`.
 
-For production, use a process manager or ASGI server such as:
+## Docker Compose
 
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Recommended production checklist:
-
-- Set strong `SECRET_KEY` values
-- Use PostgreSQL instead of SQLite for larger deployments
-- Configure trusted CORS origins instead of `*`
-- Enable HTTPS
-- Use environment-based configuration
-- Add logging and monitoring
-
-## ⚡ Performance Optimization Tips
-
-- Use PostgreSQL for production workloads
-- Add database indexes for frequently queried fields like usernames and emails
-- Paginate transaction history when the dataset grows
-- Limit the number of records returned by default
-- Avoid unnecessary repeated database lookups in high-traffic routes
-- Enable connection pooling in production
-
-## 🛠️ Troubleshooting Common Issues
-
-### 1. Module Not Found Errors
-
-Cause: The virtual environment is not activated or dependencies are not installed.
-
-Fix:
+Copy `.env.example` to `.env`, set a non-empty `SECRET_KEY` and a strong
+`POSTGRES_PASSWORD`, then start development services:
 
 ```bash
-pip install -r requirements.txt
+docker compose up --build
 ```
 
-### 2. Port Already in Use
+The development Compose file exposes the API on port 8000 and enables reload.
+The production Compose file only publishes HTTP port 80 through Nginx. Nginx
+does not terminate TLS; configure TLS at an upstream load balancer or add a
+certificate-managed HTTPS proxy before exposing the service publicly.
 
-Cause: Another process is already using port 8000.
+## API
 
-Fix:
+| Method | Path | Purpose | Authentication |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a user and create a starter account | No |
+| POST | `/api/auth/login` | Return an access token | No |
+| GET | `/api/banking/balance` | Get the current user's account balance | Bearer token |
+| POST | `/api/banking/transfer` | Transfer funds to another user | Bearer token |
+| GET | `/api/banking/transactions` | List transactions involving the current user | Bearer token |
+| GET | `/api/banking/transactions/{transaction_ref}` | Get an involved transaction | Bearer token |
+
+Transfers accept a positive finite decimal amount and require matching account
+currencies. Supply an optional `Idempotency-Key` header (8-128 characters) to
+make retries return the original transaction instead of applying it again.
+Reusing a key for a different transfer returns HTTP 409. Existing clients that
+omit the header continue to work, but those requests are not retry-idempotent.
+
+Balances and transaction amounts are stored as `Numeric(18, 2)`. Transfers
+conditionally debit the sender inside the same database transaction that
+credits the receiver and appends the two ledger legs. The conditional update
+protects the balance check against concurrent debits on PostgreSQL and SQLite.
+
+## Ledger and data pipelines
+
+`ledger_entries` stores debit and credit legs for each transfer. Account
+registration also writes a balanced opening entry against a system-side
+(`account_id = null`) leg. Ledger entries are append-only in application code.
+
+Run either data export format or reconciliation from the repository root:
 
 ```bash
-uvicorn app.main:app --port 8001
+make export
+make export-csv
+make reconcile
 ```
 
-### 3. Authentication Fails
+Exports include ledger and account snapshots, mask account numbers, and omit
+user names, emails, password hashes, and idempotency keys. Generated files go
+under `data/exports/`, which is ignored by Git. Reconciliation checks ledger
+debit/credit totals, paired legs, transaction correspondence, idempotency
+uniqueness, and ledger-derived account balances. It writes a JSON report and
+returns a non-zero exit status if discrepancies are found.
 
-Cause: Incorrect username/password or invalid token.
+## Tests
 
-Fix:
+Run:
 
-- Verify the login credentials
-- Ensure the `Authorization` header uses `Bearer <token>`
-- Confirm the token has not expired
+```bash
+make test
+```
 
-### 4. Transfer Fails
+Each test uses a temporary SQLite database and does not touch the configured
+development database.
 
-Cause: Insufficient balance or receiver not found.
+## Configuration and security
 
-Fix:
+- `SECRET_KEY` is mandatory and must be at least 32 characters. Known insecure
+  placeholder values are rejected during application import/startup.
+- `ALGORITHM` supports HS256, HS384, or HS512; token expiration must be positive.
+- `ALLOWED_ORIGINS` is a comma-separated allowlist. Wildcard origins disable
+  credentialed CORS.
+- Never commit `.env`, database files, or generated exports.
 
-- Check the sender balance
-- Confirm the receiver username exists and is active
-- Ensure the transfer amount is greater than zero
+The application creates missing tables at startup. `create_all` does not
+migrate an existing database from the previous schema. Before upgrading an
+existing database, stop the API, back it up, configure `DATABASE_URL`, and run:
 
-### 5. Database Issues
+```bash
+python -m scripts.migrate_legacy
+```
 
-Cause: Missing or corrupted local SQLite file.
-
-Fix:
-
-- Delete the local database file and restart the app if you are testing from scratch
-- Ensure the `DATABASE_URL` is configured correctly
-
-## 🤝 Contributing
-
-Contributions are welcome.
-
-### Contribution Workflow
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Make your changes.
-4. Add or update tests where possible.
-5. Submit a pull request with a clear summary.
-
-### Coding Guidelines
-
-- Write clear, maintainable Python code
-- Follow existing project structure
-- Keep new endpoints documented
-- Prefer validation and exception handling
-
-## 📄 License
-
-This project is currently distributed under the MIT License.
-
-## 🗺️ Roadmap
-
-Planned enhancements for future versions:
-
-- Multi-currency account support
-- Scheduled transfers and recurring payments
-- Transaction notifications and email alerts
-- Admin dashboard and user management tools
-- Two-factor authentication
-- Rate limiting and abuse prevention
-- Webhook integrations
-- Docker support and CI/CD pipelines
-
-## 📞 Support
-
-If you run into issues, review the troubleshooting section first. For deeper problems, inspect the FastAPI logs and verify your environment variables and database configuration.
+The migration adds legacy idempotency keys, converts PostgreSQL monetary
+columns to `NUMERIC(18, 2)`, backfills the double-entry ledger and opening
+balances, and verifies the result. It can also initialize an empty database.
+It stops for non-completed legacy transactions, negative inferred opening
+balances, or inconsistent existing ledger data so these cases can be reviewed
+instead of silently rewritten.
